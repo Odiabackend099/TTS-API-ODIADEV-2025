@@ -1,0 +1,266 @@
+{
+  "id": "odiadev-tts-backend-tests",
+  "title": "ODIADEV Coqui TTS Backend Comprehensive Tests",
+  "description": "Comprehensive backend testing for ODIADEV TTS API including health checks, speech synthesis, error handling, and performance testing",
+  "test_cases": [
+    {
+      "test_id": "TC-001",
+      "test_name": "Health Endpoint Basic Test",
+      "description": "Verify the /health endpoint returns correct status and service information",
+      "priority": "high",
+      "test_type": "functional",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send GET request to /health endpoint",
+          "endpoint": "/health",
+          "method": "GET",
+          "expected_status": 200,
+          "validation": [
+            "Response status code is 200",
+            "Response contains 'ok': true",
+            "Response contains 'status': 'ready'",
+            "Response contains 'engine' field"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-002", 
+      "test_name": "Basic Speech Synthesis",
+      "description": "Test basic text-to-speech functionality with default settings",
+      "priority": "high",
+      "test_type": "functional",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send POST request to /api/speak with basic text",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": "Hello from ODIADEV TTS test suite"
+          },
+          "expected_status": 200,
+          "validation": [
+            "Response status code is 200",
+            "Response content-type is audio/wav",
+            "Response body contains valid WAV audio data",
+            "Audio file size is greater than 1KB"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-003",
+      "test_name": "Speaker Selection Test",
+      "description": "Test speech synthesis with specific speaker selection",
+      "priority": "medium",
+      "test_type": "functional", 
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send POST request with speaker parameter",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": "Testing speaker selection in ODIADEV TTS",
+            "speaker": "p225"
+          },
+          "expected_status": 200,
+          "validation": [
+            "Response status code is 200",
+            "Response content-type is audio/wav",
+            "Response contains X-Speaker header",
+            "Audio is generated successfully"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-004",
+      "test_name": "Error Handling - Empty Text",
+      "description": "Test error handling when no text is provided",
+      "priority": "high",
+      "test_type": "negative",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send POST request with empty text",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": ""
+          },
+          "expected_status": 400,
+          "validation": [
+            "Response status code is 400",
+            "Response contains error message about missing text"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-005",
+      "test_name": "Error Handling - Long Text",
+      "description": "Test handling of very long text input",
+      "priority": "medium",
+      "test_type": "boundary",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send POST request with extremely long text",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": "This is a very long text that exceeds the normal limit for TTS processing. We are testing the boundary conditions of the ODIADEV TTS system to ensure it handles large inputs gracefully. This text is repeated multiple times to exceed the 5000 character limit. This text is repeated multiple times to exceed the 5000 character limit. This text is repeated multiple times to exceed the 5000 character limit. This text is repeated multiple times to exceed the 5000 character limit. This text is repeated multiple times to exceed the 5000 character limit. This text should now exceed 5000 characters and trigger the validation error we want to test."
+          },
+          "expected_status": 400,
+          "validation": [
+            "Response status code is 400",
+            "Response contains error message about text length"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-006",
+      "test_name": "Nigeria-Focused Content Test",
+      "description": "Test TTS with Nigeria-specific content and terminology",
+      "priority": "high",
+      "test_type": "functional",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Generate speech for Nigeria business content",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": "Welcome to ODIADEV TTS, perfect for Nigerian SMEs. Create voice content for WhatsApp Business, TikTok marketing, and customer support. Your business voice, powered by AI."
+          },
+          "expected_status": 200,
+          "validation": [
+            "Response status code is 200",
+            "Audio is generated successfully",
+            "Audio duration is reasonable for content length",
+            "Content is clearly audible and understandable"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-007",
+      "test_name": "Concurrent Request Handling",
+      "description": "Test system performance with multiple concurrent requests",
+      "priority": "medium",
+      "test_type": "performance",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Send 5 concurrent requests to /api/speak",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "concurrent_requests": 5,
+          "payload": {
+            "text": "Concurrent test request for ODIADEV TTS performance testing"
+          },
+          "expected_status": 200,
+          "validation": [
+            "All requests return status code 200",
+            "No requests timeout",
+            "Response times are under 30 seconds",
+            "Server remains stable"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-008",
+      "test_name": "Audio Quality Validation",
+      "description": "Validate the quality and format of generated audio",
+      "priority": "high",
+      "test_type": "functional",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Generate audio and validate format",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "payload": {
+            "text": "Audio quality test for ODIADEV TTS. Testing sample rate, bit depth, and audio clarity."
+          },
+          "expected_status": 200,
+          "validation": [
+            "Response is valid WAV format",
+            "Audio has expected sample rate (22050 Hz)",
+            "Audio file is not corrupted",
+            "Audio duration matches text length approximately"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-009",
+      "test_name": "Service Startup and Readiness",
+      "description": "Test service startup time and readiness indicators",
+      "priority": "medium",
+      "test_type": "startup",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Check service readiness after startup",
+          "endpoint": "/health",
+          "method": "GET",
+          "expected_status": 200,
+          "validation": [
+            "Health endpoint responds quickly (under 5 seconds)",
+            "Service indicates ready status",
+            "TTS model is loaded and available"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC-010",
+      "test_name": "Memory and Resource Usage",
+      "description": "Monitor memory and CPU usage during TTS operations",
+      "priority": "low",
+      "test_type": "performance",
+      "steps": [
+        {
+          "step_id": 1,
+          "action": "Generate multiple audio files and monitor resources",
+          "endpoint": "/api/speak",
+          "method": "POST",
+          "iterations": 10,
+          "payload": {
+            "text": "Resource monitoring test iteration for ODIADEV TTS system performance analysis"
+          },
+          "expected_status": 200,
+          "validation": [
+            "Memory usage remains stable",
+            "No memory leaks detected",
+            "CPU usage is reasonable",
+            "Response times remain consistent"
+          ]
+        }
+      ]
+    }
+  ],
+  "test_environment": {
+    "base_url": "http://127.0.0.1:8001",
+    "timeout_seconds": 30,
+    "retry_attempts": 3,
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "success_criteria": {
+    "minimum_pass_rate": 90,
+    "critical_tests": ["TC-001", "TC-002", "TC-006"],
+    "performance_requirements": {
+      "max_response_time": 30,
+      "max_memory_usage": "2GB",
+      "min_audio_quality": "Good"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "project_name": "ODIADEV Coqui TTS",
+  "description": "Text-to-Speech API service using Coqui TTS engine with FastAPI web framework, designed for Nigeria-focused voice synthesis",
+  "tech_stack": {
+    "backend_framework": "FastAPI",
+    "programming_language": "Python",
+    "tts_engine": "Coqui TTS",
+    "web_server": "Uvicorn",
+    "audio_processing": ["soundfile", "numpy"],
+    "package_manager": "pip",
+    "virtual_environment": ".venv"
+  },
+  "dependencies": {
+    "main": [
+      "coqui-tts==0.27.0",
+      "coqpit-config==0.2.1",
+      "gruut==2.4.0",
+      "fastapi==0.111.0",
+      "uvicorn[standard]==0.30.1",
+      "soundfile==0.12.1",
+      "numpy==1.26.4"
+    ],
+    "conflicts": {
+      "issue": "coqpit vs coqpit-config dependency conflict",
+      "description": "TTS requires coqpit-config (new fork) but trainer==0.0.36 pulls old coqpit"
+    }
+  },
+  "features": {
+    "core_functionality": [
+      "Text-to-speech synthesis via REST API",
+      "Multi-speaker voice synthesis (VCTK model)",
+      "Health check endpoint",
+      "Audio streaming response"
+    ],
+    "endpoints": [
+      {
+        "path": "/health",
+        "method": "GET",
+        "description": "Health check endpoint returning service status"
+      },
+      {
+        "path": "/api/speak",
+        "method": "POST",
+        "description": "Convert text to speech with optional speaker selection",
+        "parameters": {
+          "text": "string - Text to synthesize",
+          "speaker": "string (optional) - Speaker ID for voice selection"
+        }
+      }
+    ],
+    "audio_features": [
+      "WAV format output",
+      "Configurable speaker voices",
+      "Sample rate: 22050 Hz (default)",
+      "GPU/CPU flexible processing"
+    ]
+  },
+  "files": {
+    "app.py": {
+      "type": "main_api",
+      "description": "Full-featured FastAPI application with enhanced error handling",
+      "features": ["StreamingResponse", "Environment variable configuration", "Fallback import handling"]
+    },
+    "app_min.py": {
+      "type": "minimal_api", 
+      "description": "Simplified FastAPI application for basic TTS functionality",
+      "features": ["Direct Response", "Basic error handling", "Fixed model configuration"]
+    },
+    "synth_30sec.py": {
+      "type": "utility_script",
+      "description": "Generates 30-second audio samples for testing/demo purposes",
+      "features": ["File output to ~/Music", "Audio padding/truncation", "Batch text generation"]
+    },
+    "requirements.txt": {
+      "type": "dependency_config",
+      "description": "Python package dependencies with version constraints"
+    },
+    ".gitignore": {
+      "type": "version_control",
+      "description": "Git ignore patterns for virtual environment, cache, and audio files"
+    }
+  },
+  "configuration": {
+    "environment_variables": {
+      "MODEL_ID": "tts_models/en/vctk/vits (default)",
+      "SPEAKER": "p225 (default)"
+    },
+    "models": {
+      "primary": "tts_models/en/vctk/vits",
+      "type": "Multi-speaker English TTS model",
+      "gpu_support": "Optional (disabled by default)"
+    }
+  },
+  "deployment": {
+    "local_port": 8001,
+    "host": "127.0.0.1",
+    "startup_behavior": "Model preloading on application startup"
+  },
+  "issues_identified": [
+    {
+      "type": "dependency_conflict",
+      "severity": "high",
+      "description": "coqpit vs coqpit-config version conflict preventing TTS initialization",
+      "impact": "/health endpoint fails, auto-play functionality broken"
+    },
+    {
+      "type": "error_handling",
+      "severity": "medium", 
+      "description": "Limited error handling in some endpoints",
+      "impact": "Potential unhandled exceptions during TTS processing"
+    }
+  ],
+  "target_audience": "Nigeria-focused voice synthesis applications, SME marketing, content creation",
+  "use_cases": [
+    "WhatsApp voice messages",
+    "TikTok/Instagram content creation", 
+    "IVR system voice generation",
+    "Marketing audio content",
+    "Multilingual voice synthesis"
+  ]
+}

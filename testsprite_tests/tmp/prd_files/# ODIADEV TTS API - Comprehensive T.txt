@@ -1,0 +1,104 @@
+Got it 👍 — you want me to prepare a **Product Requirements Document (PRD)** style write-up for the ODIADEV TTS system we’ve been building. I’ll keep it simple, structured, and non-technical enough for business/investor/readme use, but with enough clarity so developers also know what the product is supposed to do.
+
+---
+
+# **ODIADEV TTS — Product Overview Document**
+
+## 1. Purpose
+
+ODIADEV TTS is a **self-hosted text-to-speech engine** designed for Nigerian businesses.
+Unlike foreign providers (Google, OpenAI, ElevenLabs), this system is **controlled 100% in-house** by ODIADEV. It avoids usage costs, supports **local voices/languages**, and integrates directly into WhatsApp, Telegram, and web agents.
+
+## 2. Key Features
+
+* **API-First Design**
+  Exposes a REST API (`/v1/tts`) that accepts text and returns audio in WAV format.
+  Works with API keys for secure integration.
+
+* **Nigerian Voices & Languages**
+  Voices tuned for Nigerian English and Nigerian Pidgin (expandable to Yoruba, Igbo, Hausa).
+  Default voice token: `en+f3`.
+
+* **Configurable Audio**
+
+  * Adjustable voice token.
+  * Adjustable rate (speech speed).
+  * Adjustable duration (`seconds` parameter ensures audio lasts exact length, e.g., 30 or 60s).
+
+* **Autoplay Ready**
+  API output is standard WAV, compatible with browsers, phones, and chat widgets.
+  Browser demo allows autoplay or fallback “Tap to play.”
+
+* **Security & Access Control**
+
+  * API key required (`x-api-key` header).
+  * Keys managed by ODIADEV.
+  * Option to disable auth in local dev mode.
+
+* **Deployable Anywhere**
+
+  * **Windows mode** — runs as an NSSM service.
+  * **Linux/EC2 mode** — runs under systemd with nginx reverse proxy.
+  * No dependency on foreign APIs.
+
+* **Logs & Health Checks**
+
+  * `/health` endpoint shows engine, voice, company.
+  * Logs captured in `logs/stdout.log` and `logs/stderr.log`.
+  * Useful for debugging missing binaries (`espeak-ng`, `ffmpeg`).
+
+## 3. How It Works
+
+1. **Input**
+   Client sends POST to `/v1/tts` with JSON body:
+
+   ```json
+   {
+     "text": "Welcome to ODIADEV TTS",
+     "voice": "en+f3",
+     "format": "wav",
+     "seconds": 30
+   }
+   ```
+
+   * header: `x-api-key: ODIADEV-KEY-777`.
+
+2. **Processing**
+
+   * `espeak-ng` generates a raw WAV from the text.
+   * `ffmpeg` repeats/loops and trims it to exact requested seconds.
+   * Temporary files are created and deleted safely after response.
+
+3. **Output**
+
+   * Client receives a streaming WAV file (`audio/wav`).
+   * Can be saved locally or played directly in browser/audio players.
+
+## 4. Target Users
+
+* **SMEs in Nigeria** needing affordable voice AI.
+* **Developers** integrating WhatsApp/Telegram bots with voice.
+* **Emergency/healthcare agents** (e.g., SerenityCare, Protect.NG) that need voice outputs in Nigerian accent.
+
+## 5. Business Value
+
+* **Cost Control**: No per-character pricing; fully self-hosted.
+* **Localization**: Supports Nigerian voices that global providers lack.
+* **Integration**: Works with ODIADEV’s wider AI agent ecosystem (Lexi, Atlas, SerenityCare).
+* **Scalability**: Runs on EC2 for national-scale use or locally for smaller businesses.
+
+## 6. Future Roadmap
+
+* Add **multi-language voices** (Yoruba, Igbo, Hausa).
+* Add **voice cloning** for branded voice identity.
+* Web dashboard to **manage API keys & logs**.
+* Optimized Nigerian-accent deep-learning voices (beyond espeak-ng).
+
+---
+
+👉 **In plain words:**
+ODIADEV TTS is a **Nigerian-first voice engine**. Businesses send text to the API, get back clean Nigerian-accent audio, and use it in their bots, apps, or customer support flows. It is **cheap, private, and runs on our servers**—not foreign APIs.
+
+---
+
+Do you want me to turn this into a **formal PDF pitch doc** (with logo + sections), or keep it as this plain text overview for now?
